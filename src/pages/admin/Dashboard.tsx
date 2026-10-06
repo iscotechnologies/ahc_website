@@ -2070,7 +2070,7 @@ export const Dashboard: React.FC = () => {
                         {applicationForm.resume_url ? (
                           <div className="mt-1 flex items-center gap-2">
                             <a
-                              href={supabase.storage.from('resumes').getPublicUrl(applicationForm.resume_url).data.publicUrl}
+                              href={applicationForm.resume_url.startsWith('http') ? applicationForm.resume_url : supabase.storage.from('resumes').getPublicUrl(applicationForm.resume_url).data.publicUrl}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1.5 rounded-xl bg-warm-100 border border-warm-250 text-warm-850 hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 px-4 py-2 text-xs font-bold transition-all shadow-xs cursor-pointer font-sans"
@@ -2185,7 +2185,7 @@ export const Dashboard: React.FC = () => {
                             });
 
                             const resumeLink = item.resume_url 
-                              ? supabase.storage.from('resumes').getPublicUrl(item.resume_url).data.publicUrl
+                              ? (item.resume_url.startsWith('http') ? item.resume_url : supabase.storage.from('resumes').getPublicUrl(item.resume_url).data.publicUrl)
                               : null;
 
                             return (

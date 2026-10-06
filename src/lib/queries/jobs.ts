@@ -34,6 +34,32 @@ export async function getJobOpenings(): Promise<JobOpening[]> {
 }
 
 export async function uploadResume(file: File): Promise<string> {
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+
+  // 1. Try Cloudinary if available
+  if (cloudName && uploadPreset) {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', uploadPreset);
+      formData.append('folder', 'ahc/resumes');
+
+      const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        return data.secure_url;
+      }
+    } catch (cErr) {
+      console.warn('Cloudinary resume upload failed, falling back to Supabase:', cErr);
+    }
+  }
+
+  // 2. Supabase storage fallback
   const fileExt = file.name.split('.').pop();
   const fileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
   const filePath = `${fileName}`;
@@ -47,7 +73,11 @@ export async function uploadResume(file: File): Promise<string> {
     throw uploadError;
   }
 
-  return filePath;
+  const { data: { publicUrl } } = supabase.storage
+    .from('resumes')
+    .getPublicUrl(filePath);
+
+  return publicUrl || filePath;
 }
 
 export async function submitJobApplication(application: JobApplicationInput): Promise<void> {
