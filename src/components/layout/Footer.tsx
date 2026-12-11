@@ -45,7 +45,7 @@ export const Footer: React.FC = () => {
               </a>
               <div className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-primary-500 shrink-0 mt-0.5" />
-                <span>Chennai & Madurai, Tamil Nadu, India</span>
+                <span>Chennai, Madurai & Bengaluru, India</span>
               </div>
             </div>
           </div>

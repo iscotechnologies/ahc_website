@@ -21,10 +21,10 @@ export const Contact: React.FC = () => {
       embedUrl: 'https://maps.google.com/maps?q=Maligai%20Thani%20Veedugal,%20Avaniyapuram%20Bypass%20Rd,%20Madurai,%20Tamil%20Nadu%20625012&t=&z=15&ie=UTF8&iwloc=&output=embed',
     },
     {
-      name: 'Bangalore Office',
-      address: 'MCECHS Layout, Dr. Shivaram Karanth Nagar, Bangalore 560077',
-      mapUrl: 'https://maps.google.com/?q=MCECHS+Layout,+Dr+Shivaram+Karanth+Nagar,+Bangalore+560077',
-      embedUrl: 'https://maps.google.com/maps?q=MCECHS%20Layout,%20Dr%20Shivaram%20Karanth%20Nagar,%20Bangalore%20560077&t=&z=15&ie=UTF8&iwloc=&output=embed',
+      name: 'Bengaluru Office',
+      address: 'MCECHS Layout, Dr. Shivaram Karanth Nagar, Bengaluru 560077',
+      mapUrl: 'https://maps.google.com/?q=MCECHS+Layout,+Dr+Shivaram+Karanth+Nagar,+Bengaluru+560077',
+      embedUrl: 'https://maps.google.com/maps?q=MCECHS%20Layout,%20Dr%20Shivaram%20Karanth%20Nagar,%20Bengaluru%20560077&t=&z=15&ie=UTF8&iwloc=&output=embed',
     },
   ];
 
