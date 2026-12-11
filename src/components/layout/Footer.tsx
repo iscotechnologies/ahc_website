@@ -21,14 +21,14 @@ export const Footer: React.FC = () => {
     <footer className="mt-auto border-t border-warm-200 bg-white text-warm-600">
       {/* Top Main Footer */}
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-4">
+        <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
           {/* Column 1: Brand & Contact Info */}
           <div className="space-y-4">
             <Link to="/" className="flex items-center">
               <img
                 src="/assets/logo.jpeg"
                 alt="Ayusya Health Care"
-                className="h-10 w-auto object-contain"
+                className="h-14 w-auto object-contain"
               />
             </Link>
             <p className="text-xs text-warm-500 leading-relaxed">
@@ -119,6 +119,7 @@ export const Footer: React.FC = () => {
             <div className="flex flex-wrap gap-2 mb-4">
               <span className="rounded-lg bg-warm-100 px-2.5 py-1 text-[10px] font-semibold text-warm-700">Chennai</span>
               <span className="rounded-lg bg-warm-100 px-2.5 py-1 text-[10px] font-semibold text-warm-700">Madurai</span>
+              <span className="rounded-lg bg-warm-100 px-2.5 py-1 text-[10px] font-semibold text-warm-700">Bengaluru</span>
             </div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-warm-900 mb-2">
               Follow Us
@@ -144,14 +145,43 @@ export const Footer: React.FC = () => {
               </a>
             </div>
           </div>
+
+          {/* Column 5: Recruitment Partner */}
+          <div className="text-center">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-warm-900 mb-4">
+              Our Recruitment Partner
+            </h4>
+            <a
+              href="https://jobbaskets.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex flex-col items-center gap-2 hover:opacity-80 transition-opacity"
+            >
+              <img
+                src="/assets/jb-logo.png"
+                alt="Job Baskets"
+                className="h-16 w-auto object-contain"
+              />
+              <span className="text-sm font-bold text-[#003F88]">www.jobbaskets.com</span>
+            </a>
+          </div>
         </div>
       </div>
 
       {/* Bottom Sub-Footer */}
       <div className="border-t border-warm-200 bg-warm-50 py-6 text-center text-xs text-warm-500">
         <div className="mx-auto max-w-7xl px-4 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p>© {currentYear} Ayusya Health Care. All rights reserved.</p>
-          <div className="flex items-center gap-4">
+          <p className="w-full md:w-auto text-center md:text-left">© {currentYear} Ayusya Health Care. All rights reserved.</p>
+          <a
+            href="https://www.iscotechnologies.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full md:w-auto text-center"
+          >
+            Site developed by{' '}
+            <span className="text-[#003F88] font-semibold">www.iscotechnologies.com</span>
+          </a>
+          <div className="flex items-center gap-4 w-full md:w-auto justify-center md:justify-end">
             <Link to="/privacy-policy" className="hover:text-primary-600 transition-colors">Privacy Policy</Link>
             <Link to="/terms-conditions" className="hover:text-primary-600 transition-colors">Terms & Conditions</Link>
           </div>

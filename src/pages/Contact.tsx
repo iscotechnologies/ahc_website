@@ -20,6 +20,12 @@ export const Contact: React.FC = () => {
       mapUrl: 'https://maps.google.com/?q=Maligai+Thani+Veedugal,+Avaniyapuram+Bypass+Rd,+Madurai,+Tamil+Nadu+625012',
       embedUrl: 'https://maps.google.com/maps?q=Maligai%20Thani%20Veedugal,%20Avaniyapuram%20Bypass%20Rd,%20Madurai,%20Tamil%20Nadu%20625012&t=&z=15&ie=UTF8&iwloc=&output=embed',
     },
+    {
+      name: 'Bangalore Office',
+      address: 'MCECHS Layout, Dr. Shivaram Karanth Nagar, Bangalore 560077',
+      mapUrl: 'https://maps.google.com/?q=MCECHS+Layout,+Dr+Shivaram+Karanth+Nagar,+Bangalore+560077',
+      embedUrl: 'https://maps.google.com/maps?q=MCECHS%20Layout,%20Dr%20Shivaram%20Karanth%20Nagar,%20Bangalore%20560077&t=&z=15&ie=UTF8&iwloc=&output=embed',
+    },
   ];
 
   const coordinates = [
@@ -59,7 +65,7 @@ export const Contact: React.FC = () => {
       </Helmet>
 
       <div className="flex-1 py-12 px-4 sm:px-6 lg:px-8 bg-transparent">
-        <div className="mx-auto max-w-5xl space-y-12">
+        <div className="mx-auto max-w-6xl space-y-12">
           {/* Header */}
           <div className="text-center max-w-3xl mx-auto space-y-4">
             <span className="text-xs font-bold text-primary-600 uppercase tracking-widest block">
@@ -73,106 +79,104 @@ export const Contact: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid gap-8 lg:grid-cols-12 items-start text-left">
-            {/* Contact details list (5 cols) */}
-            <div className="lg:col-span-5 space-y-6">
-              <h2 className="font-serif text-xl font-bold text-warm-950 border-b border-warm-150 pb-2">
-                Support Details
-              </h2>
+          {/* Support Details */}
+          <div className="space-y-6 text-left">
+            <h2 className="font-serif text-xl font-bold text-warm-950 border-b border-warm-150 pb-2">
+              Support Details
+            </h2>
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-                {coordinates.map((item, idx) => (
-                  <AnimatedSection
-                    key={idx}
-                    direction="up"
-                    delay={idx * 0.05}
-                    className="rounded-2xl border border-warm-200 bg-white p-4 shadow-xs flex items-center gap-4"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50">
-                      {item.icon}
-                    </div>
-                    <div className="space-y-0.5">
-                      <p className="text-[10px] font-bold text-warm-400 uppercase tracking-wider">{item.label}</p>
-                      {item.link ? (
-                        <a
-                          href={item.link}
-                          target={item.link.startsWith('http') ? '_blank' : undefined}
-                          rel="noopener noreferrer"
-                          className="text-xs font-bold text-warm-900 hover:text-primary-600 transition-colors"
-                        >
-                          {item.value}
-                        </a>
-                      ) : (
-                        <span className="text-xs font-bold text-warm-900">{item.value}</span>
-                      )}
-                    </div>
-                  </AnimatedSection>
-                ))}
-              </div>
-
-              {/* Office listing info */}
-              <div className="space-y-4">
-                {offices.map((office, idx) => (
-                  <AnimatedSection
-                    key={idx}
-                    direction="up"
-                    delay={idx * 0.05}
-                  >
-                    <div
-                      className={`rounded-2xl border p-5 shadow-xs space-y-3 cursor-pointer transition-all ${
-                        activeOfficeIndex === idx
-                          ? 'border-primary-500 bg-primary-50/10'
-                          : 'border-warm-200 bg-white hover:border-warm-300'
-                      }`}
-                      onClick={() => setActiveOfficeIndex(idx)}
-                    >
-                      <h3 className="font-serif text-sm font-bold text-warm-950 flex items-center gap-1.5">
-                        <MapPin className="h-4.5 w-4.5 text-primary-500" />
-                        <span>{office.name}</span>
-                      </h3>
+            {/* Row 1: Contact coordinates */}
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+              {coordinates.map((item, idx) => (
+                <AnimatedSection
+                  key={idx}
+                  direction="up"
+                  delay={idx * 0.05}
+                  className="rounded-2xl border border-warm-200 bg-white p-4 shadow-xs flex items-center gap-4"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-50">
+                    {item.icon}
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="text-[10px] font-bold text-warm-400 uppercase tracking-wider">{item.label}</p>
+                    {item.link ? (
                       <a
-                        href={office.mapUrl}
-                        target="_blank"
+                        href={item.link}
+                        target={item.link.startsWith('http') ? '_blank' : undefined}
                         rel="noopener noreferrer"
-                        className="text-xs text-warm-600 hover:text-primary-600 hover:underline leading-relaxed block transition-colors"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveOfficeIndex(idx);
-                        }}
+                        className="text-xs font-bold text-warm-900 hover:text-primary-600 transition-colors"
                       >
-                        {office.address}
+                        {item.value}
                       </a>
-                    </div>
-                  </AnimatedSection>
-                ))}
-              </div>
+                    ) : (
+                      <span className="text-xs font-bold text-warm-900">{item.value}</span>
+                    )}
+                  </div>
+                </AnimatedSection>
+              ))}
             </div>
 
-            {/* General Contact Form Box (7 cols) */}
-            <div className="lg:col-span-7">
-              <AnimatedSection direction="left" className="rounded-3xl border border-warm-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
-                <h3 className="font-serif text-lg font-bold text-warm-950 border-b border-warm-100 pb-2">
-                  Request Consultation Visit
-                </h3>
-                <ContactForm />
-              </AnimatedSection>
+            {/* Row 2: Office addresses */}
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {offices.map((office, idx) => (
+                <AnimatedSection
+                  key={idx}
+                  direction="up"
+                  delay={idx * 0.05}
+                >
+                  <div
+                    className={`h-full rounded-2xl border p-5 shadow-xs space-y-3 cursor-pointer transition-all ${
+                      activeOfficeIndex === idx
+                        ? 'border-primary-500 bg-primary-50/10'
+                        : 'border-warm-200 bg-white hover:border-warm-300'
+                    }`}
+                    onClick={() => setActiveOfficeIndex(idx)}
+                  >
+                    <h3 className="font-serif text-sm font-bold text-warm-950 flex items-center gap-1.5">
+                      <MapPin className="h-4.5 w-4.5 text-primary-500" />
+                      <span>{office.name}</span>
+                    </h3>
+                    <a
+                      href={office.mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-warm-600 hover:text-primary-600 hover:underline leading-relaxed block transition-colors"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActiveOfficeIndex(idx);
+                      }}
+                    >
+                      {office.address}
+                    </a>
+                  </div>
+                </AnimatedSection>
+              ))}
             </div>
           </div>
 
-          {/* Google Maps embed */}
-          <AnimatedSection direction="up" className="rounded-3xl border border-warm-200 bg-white p-2 shadow-sm overflow-hidden h-87.5">
-            <iframe
-              title="Ayusya Google Map Navigation"
-              src={offices[activeOfficeIndex].embedUrl}
-              width="100%"
-              height="100%"
-              style={{ border: 0 }}
-              allowFullScreen={true}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="rounded-2xl"
-            ></iframe>
-          </AnimatedSection>
+          {/* Consultation form + Map in one row */}
+          <div className="grid gap-8 lg:grid-cols-2 text-left">
+            <AnimatedSection direction="left" className="self-start rounded-3xl border border-warm-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
+              <h3 className="font-serif text-lg font-bold text-warm-950 border-b border-warm-100 pb-2">
+                Request Consultation Visit
+              </h3>
+              <ContactForm />
+            </AnimatedSection>
+
+            <AnimatedSection direction="up" className="h-87.5 lg:h-auto rounded-3xl border border-warm-200 bg-white p-2 shadow-sm overflow-hidden">
+              <iframe
+                title="Ayusya Google Map Navigation"
+                src={offices[activeOfficeIndex].embedUrl}
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen={true}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="rounded-2xl"
+              ></iframe>
+            </AnimatedSection>
+          </div>
         </div>
       </div>
     </>
