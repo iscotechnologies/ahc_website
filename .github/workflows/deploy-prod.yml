@@ -1,0 +1,167 @@
+name: Deploy Production (Nginx + PM2)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  KEEP_RELEASES: 5
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies (lockfile)
+        run: npm ci
+
+      - name: Check required build config
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_CLOUDINARY_CLOUD_NAME: ${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}
+          VITE_CLOUDINARY_UPLOAD_PRESET: ${{ secrets.VITE_CLOUDINARY_UPLOAD_PRESET }}
+          VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
+          VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
+          VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
+        run: |
+          missing=0
+          for k in VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY VITE_CLOUDINARY_CLOUD_NAME VITE_CLOUDINARY_UPLOAD_PRESET VITE_EMAILJS_SERVICE_ID VITE_EMAILJS_TEMPLATE_ID VITE_EMAILJS_PUBLIC_KEY; do
+            if [ -z "${!k}" ]; then echo "::error::Missing GitHub secret: $k"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_CLOUDINARY_CLOUD_NAME: ${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}
+          VITE_CLOUDINARY_UPLOAD_PRESET: ${{ secrets.VITE_CLOUDINARY_UPLOAD_PRESET }}
+          VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
+          VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
+          VITE_EMAILJS_PUBLIC_KEY: ${{ secrets.VITE_EMAILJS_PUBLIC_KEY }}
+
+      - name: Assemble release (dist + og service)
+        run: |
+          set -euo pipefail
+          rm -rf release && mkdir -p release/og
+          cp -a dist release/dist
+          cp deploy/og/server.mjs release/og/server.mjs
+          cp ecosystem.config.cjs release/ecosystem.config.cjs
+          test -s release/dist/index.html
+          test -s release/og/server.mjs
+          if find release -name '.env*' | grep -q .; then echo "::error::.env in release"; exit 1; fi
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${SSH_PORT:-22}" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Upload release
+        id: upload
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          set -euo pipefail
+          TS="$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}"
+          echo "release=$TS" >> "$GITHUB_OUTPUT"
+          SSH="ssh -i $HOME/.ssh/deploy_key -p ${SSH_PORT:-22} -o BatchMode=yes"
+          $SSH "$SSH_USER@$SSH_HOST" "mkdir -p '$DEPLOY_PATH/releases/$TS'"
+          rsync -az --delete -e "$SSH" release/ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/releases/$TS/"
+
+      - name: Sync shared/.env (OG service Supabase config)
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_ANON_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_ANON_KEY" |
+            ssh -i "$HOME/.ssh/deploy_key" -p "${SSH_PORT:-22}" -o BatchMode=yes "$SSH_USER@$SSH_HOST" \
+              "umask 077 && mkdir -p '$DEPLOY_PATH/shared' && cat > '$DEPLOY_PATH/shared/.env.tmp' && mv -f '$DEPLOY_PATH/shared/.env.tmp' '$DEPLOY_PATH/shared/.env'"
+
+      - name: Activate release, health check, rollback on failure
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          RELEASE: ${{ steps.upload.outputs.release }}
+          APP_PORT: ${{ vars.AHC_OG_PORT || '3300' }}
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/deploy_key" -p "${SSH_PORT:-22}" -o BatchMode=yes \
+            "$SSH_USER@$SSH_HOST" bash -s -- "$DEPLOY_PATH" "$RELEASE" "$KEEP_RELEASES" "$APP_PORT" <<'REMOTE'
+          set -euo pipefail
+          DEPLOY_PATH="$1"; RELEASE="$2"; KEEP="$3"; PORT="$4"
+          export AHC_DEPLOY_PATH="$DEPLOY_PATH" AHC_OG_PORT="$PORT"
+          cd "$DEPLOY_PATH"
+          command -v pm2 >/dev/null && command -v node >/dev/null || { echo "node/pm2 not installed"; exit 1; }
+          PREV="$(readlink -f current 2>/dev/null || true)"
+
+          swap() { ln -sfn "$1" current.tmp && mv -Tf current.tmp current; }
+          reload() { (cd "$DEPLOY_PATH/current" && pm2 startOrReload ecosystem.config.cjs --update-env && pm2 save >/dev/null); }
+          check() {
+            for i in $(seq 1 20); do
+              body="$(curl -s -m 5 "http://127.0.0.1:$PORT/healthz" || true)"
+              [ "$body" = '{"status":"ok"}' ] && return 0
+              sleep 3
+            done
+            return 1
+          }
+
+          swap "$DEPLOY_PATH/releases/$RELEASE"
+          if reload && check; then
+            echo "Health check passed for $RELEASE"
+          else
+            echo "Deploy or health check FAILED for $RELEASE"
+            pm2 logs ahc-website-og --lines 40 --nostream || true
+            if [ -n "$PREV" ] && [ -d "$PREV" ]; then
+              swap "$PREV"; reload || true
+              if check; then echo "Rolled back to $PREV (healthy)"; else echo "Rolled back to $PREV but it is NOT healthy"; fi
+            else
+              echo "No previous release to roll back to"
+            fi
+            exit 1
+          fi
+
+          LIVE="$(readlink -f current)"
+          ls -1dt releases/*/ | tail -n +"$((KEEP + 1))" | while read -r d; do
+            full="$(readlink -f "$d")"
+            [ "$full" = "$LIVE" ] && continue
+            [ "$full" = "$PREV" ] && continue
+            rm -rf -- "$full"
+          done
+          REMOTE
+
+      - name: Cleanup SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
