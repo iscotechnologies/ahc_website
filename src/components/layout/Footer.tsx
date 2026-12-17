@@ -135,7 +135,7 @@ export const Footer: React.FC = () => {
                 <FacebookLogo className="h-4 w-4" />
               </a>
               <a
-                href="https://www.youtube.com/@AnugraServices"
+                href="https://www.youtube.com/@ayusyahomehealthcare9194"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-full bg-warm-100 p-2 text-warm-600 hover:bg-[#FF0000] hover:text-white transition-colors"
